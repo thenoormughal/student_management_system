@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>View Students</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        .navbar {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 30px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .container {
+            padding: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .student-card {
+            background: #fff;
+            width: 300px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s;
+        }
+
+        .student-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .student-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 20px;
+            color: #2c3e50;
+        }
+
+        .student-card p {
+            margin: 5px 0;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .home-btn {
+            display: inline-block;
+            margin: 20px auto;
+            text-decoration: none;
+            background: #2c3e50;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            transition: 0.3s;
+            text-align: center;
+        }
+
+        .home-btn:hover {
+            background: #34495e;
+        }
+
+        @media(max-width:800px) {
+            .container {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar">
+        View Students
+    </div>
+
+    <div class="container" id="studentsContainer">
+        <!-- Cards will be populated here by JS -->
+    </div>
+
+    <div style="text-align:center;">
+        <a href="index.html" class="home-btn">Back to Home</a>
+    </div>
+
+    <script>
+        function loadStudents() {
+            fetch("http://localhost/student_management/backend/read.php")
+                .then(res => res.json())
+                .then(data => {
+                    const container = document.getElementById("studentsContainer");
+                    container.innerHTML = "";
+                    if (data.length === 0) {
+                        container.innerHTML = "<p style='text-align:center;color:red;'>No students found</p>";
+                        return;
+                    }
+                    data.forEach(s => {
+                        let card = document.createElement("div");
+                        card.className = "student-card";
+                        card.innerHTML = `
+                <p><strong>ID:</strong> ${s.id}</p>
+                <h3>${s.name}</h3>
+                <p><strong>Email:</strong> ${s.email}</p>
+                <p><strong>Course:</strong> ${s.course}</p>
+                <p><strong>Phone:</strong> ${s.phone}</p>
+            `;
+                        container.appendChild(card);
+                    });
+                }).catch(err => {
+                    console.error(err);
+                    document.getElementById("studentsContainer").innerHTML = "<p style='color:red;text-align:center;'>Error loading data</p>";
+                });
+        }
+        window.onload = loadStudents;
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Student Management System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+            margin: 0;
+            padding: 0;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .home-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 50px 20px;
+            gap: 30px;
+        }
+
+        .card {
+            background: #fff;
+            width: 250px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-decoration: none;
+            color: #2c3e50;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            margin: 0 0 15px 0;
+            font-size: 22px;
+        }
+
+        .card p {
+            font-size: 16px;
+            color: #555;
+        }
+
+        @media(max-width:800px) {
+            .home-container {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar">
+        Student Management System
+    </div>
+
+    <div class="home-container">
+        <a href="add.html" class="card">
+            <h2>Add Student</h2>
+            <p>Quickly add new student records and keep your database up to date. Add as many students as you want
+                effortlessly.</p>
+        </a>
+
+        <a href="view.html" class="card">
+            <h2>View Students</h2>
+            <p>See all student records in a clean table format. Easily browse and check student details.</p>
+        </a>
+
+        <a href="manage.html" class="card">
+            <h2>Manage Students</h2>
+            <p>Edit, update, or delete existing student records with just a few clicks. Full control at your fingertips.
+            </p>
+        </a>
+    </div>
+
+</body>
+
+</html>

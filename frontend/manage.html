@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Students</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        .navbar {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 30px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .container {
+            padding: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .student-card {
+            background: #fff;
+            width: 320px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s;
+        }
+
+        .student-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .student-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 20px;
+            color: #2c3e50;
+        }
+
+        .student-card p {
+            margin: 5px 0;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+        }
+
+        .update-btn,
+        .delete-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+
+        .update-btn {
+            background: #3498db;
+            color: #fff;
+        }
+
+        .update-btn:hover {
+            background: #2980b9;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        .home-btn {
+            display: inline-block;
+            margin: 20px auto;
+            text-decoration: none;
+            background: #2c3e50;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            transition: 0.3s;
+            text-align: center;
+        }
+
+        .home-btn:hover {
+            background: #34495e;
+        }
+
+        @media(max-width:800px) {
+            .container {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar">
+        Manage Students
+    </div>
+
+    <div class="container" id="studentsContainer">
+        <!-- Cards populated by JS -->
+    </div>
+
+    <div style="text-align:center;">
+        <a href="index.html" class="home-btn">Back to Home</a>
+    </div>
+
+    <!-- Update Modal -->
+    <div id="updateModal" class="modal" style="display:none;">
+        <div class="modal-content" style="background:#fff;padding:20px;border-radius:10px;max-width:400px;width:90%;">
+            <h3>Update Student</h3>
+            <form id="updateForm">
+                <input type="hidden" id="updateId">
+                <input type="text" id="updateName" placeholder="Student Name" required
+                    style="width:100%;padding:8px;margin:5px 0;">
+                <input type="email" id="updateEmail" placeholder="Email" required
+                    style="width:100%;padding:8px;margin:5px 0;">
+                <input type="text" id="updateCourse" placeholder="Course" required
+                    style="width:100%;padding:8px;margin:5px 0;">
+                <input type="text" id="updatePhone" placeholder="Phone" required
+                    style="width:100%;padding:8px;margin:5px 0;">
+                <div style="margin-top:10px; display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" onclick="closeUpdateModal()"
+                        style="padding:6px 12px;border-radius:6px;">Cancel</button>
+                    <button type="submit"
+                        style="padding:6px 12px;border-radius:6px;background:#3498db;color:white;">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const apiBase = "http://localhost/student_management/backend";
+
+        // Load Students
+        function loadStudents() {
+            fetch(apiBase + "/read.php")
+                .then(res => res.json())
+                .then(data => {
+                    const container = document.getElementById("studentsContainer");
+                    container.innerHTML = "";
+                    if (data.length === 0) {
+                        container.innerHTML = "<p style='text-align:center;color:red;'>No students found</p>";
+                        return;
+                    }
+                    data.forEach(s => {
+                        let card = document.createElement("div");
+                        card.className = "student-card";
+                        card.innerHTML = `
+                <p><strong>ID:</strong> ${s.id}</p>
+                <h3>${s.name}</h3>
+                <p><strong>Email:</strong> ${s.email}</p>
+                <p><strong>Course:</strong> ${s.course}</p>
+                <p><strong>Phone:</strong> ${s.phone}</p>
+                <div class="actions">
+                    <button class="update-btn" onclick="openUpdateModal(${s.id}, '${s.name}', '${s.email}', '${s.course}', '${s.phone}')">Update</button>
+                    <button class="delete-btn" onclick="deleteStudent(${s.id})">Delete</button>
+                </div>
+            `;
+                        container.appendChild(card);
+                    });
+                }).catch(err => {
+                    console.error(err);
+                });
+        }
+
+
+        // Delete Student
+        function deleteStudent(id) {
+            if (!confirm(`Are you sure you want to delete student ID: ${id}?`)) return;
+            fetch(apiBase + "/delete.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.message);
+                    loadStudents();
+                });
+        }
+
+        // open update form
+        function openUpdateModal(id, name, email, course, phone) {
+            document.getElementById("updateId").value = id;
+            document.getElementById("updateName").value = name;
+            document.getElementById("updateEmail").value = email;
+            document.getElementById("updateCourse").value = course;
+            document.getElementById("updatePhone").value = phone;
+            document.getElementById("updateModal").style.display = "flex";
+        }
+
+        // close update form
+        function closeUpdateModal() {
+            document.getElementById("updateModal").style.display = "none";
+        }
+
+
+        document.getElementById("updateForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            let data = {
+                id: document.getElementById("updateId").value,
+                name: document.getElementById("updateName").value,
+                email: document.getElementById("updateEmail").value,
+                course: document.getElementById("updateCourse").value,
+                phone: document.getElementById("updatePhone").value
+            };
+            fetch(apiBase + "/update.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.message);
+                    closeUpdateModal();
+                    loadStudents();
+                });
+        });
+
+        // initail load
+        window.onload = loadStudents;
+    </script>
+
+    <style>
+        /* modal style */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+    </style>
+
+</body>
+
+</html>
