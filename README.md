@@ -40,24 +40,7 @@ MySQL Database
 
 Frontend sends HTTP requests using Fetch API to PHP backend APIs which perform database operations.
 
-📂 Project Structure
-student_management
-│
-├── backend
-│   ├── create.php
-│   ├── read.php
-│   ├── update.php
-│   ├── delete.php
-│   └── db.php
-│
-├── frontend
-│   ├── index.html
-│   ├── add.html
-│   ├── view.html
-│   ├── manage.html
-│   └── style.css
-│
-└── README.md
+
 ⚙️ System Requirements
 
 Install the following software before running the project.
